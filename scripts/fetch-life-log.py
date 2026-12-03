@@ -168,6 +168,13 @@ GH_AREAS = {
 }
 
 
+# Commits whose subject left off the prefix: short SHA -> area.
+GH_AREA_FIX = {
+    "43c28a2": "log", "83534e8": "log", "35fee96": "log",
+    "a91e6d3": "log", "1dd54e3": "log", "c4a9122": "log",
+}
+
+
 def _gh_area(subject):
     subject = re.sub(r'^Revert "', "", subject)
     m = GH_AREA.match(subject)
@@ -313,7 +320,7 @@ def fetch_github():
                     continue
                 b = bucket(date, full)
                 b["commits"] += 1
-                area = _gh_area(subject)
+                area = GH_AREA_FIX.get((c.get("sha") or "")[:7]) or _gh_area(subject)
                 if area:
                     b["areas"][area] = b["areas"].get(area, 0) + 1
                 b["push_url"] = (f"https://github.com/{full}/commits/{branch}"

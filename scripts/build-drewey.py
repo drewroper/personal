@@ -7,7 +7,7 @@ Build the data and covers for drewroper.com/drewey-decimal, and bring the books 
 The export folder is a copy of the library's own files:
   books.json      every book, the subjects, and the sizes of the sheets
   c/ s/ t/        the cover, spine and thumbnail sheets
-  edits.ndjson    edits made since, one {"id": ..., "data": {...}} per line
+  edits.ndjson    edits made since, one {"id": ..., "data": {...}} per line (empty if there are none)
   shelves.json    the subjects, only if they've been edited: {"list": [{"k", "n", "c"}]}
   <image id>.jpg  covers added by hand
 
@@ -52,7 +52,9 @@ def merged(src: Path, base: list[dict]) -> tuple[list[dict], list[dict]]:
     """The books with the later edits laid over them: the ones on the shelves, and the rest."""
     books = {b["id"]: b for b in base}
     edits = src / "edits.ndjson"
-    for line in edits.read_text(encoding="utf-8").splitlines() if edits.exists() else []:
+    if not edits.exists():
+        sys.exit("No edits.ndjson in the export, nothing written. If there are no edits, put an empty one there.")
+    for line in edits.read_text(encoding="utf-8").splitlines():
         if not line.startswith("{"):
             continue
         e = json.loads(line)
@@ -69,6 +71,8 @@ def public(b: dict) -> dict:
         b["f"] = "Christmas gift" if christmas or "christmas" in b.get("f", "").lower() else "Gift"
         if day and not christmas and not b.get("ap"):
             b["d"] = day[:7]
+    if b.get("url") and "://" not in b["url"]:   # typed without it, the link would lead back to this site
+        b["url"] = "https://" + b["url"]
     if not BACKED.fullmatch(b.get("pv", "")):
         b.pop("pv", None)
     for k in TEXT:
@@ -122,13 +126,15 @@ def update_log(books: list[dict], rest: list[dict]) -> str:
     for b in rest:
         log.pop("books-" + b["id"], None)
     for b in books:
+        old = log.pop("books-" + b["id"], {})
         if b.get("d"):   # no date, no place in the log
-            e = log_entry(b, log.get("books-" + b["id"], {}))
-            log[e["id"]] = e
+            log["books-" + b["id"]] = log_entry(b, old)
     entries = sorted(log.values(), key=lambda e: (e.get("date") or "", e.get("id") or ""), reverse=True)
     LOG.write_text(json.dumps(entries, separators=(",", ":")) + "\n", encoding="utf-8")
     changed = sum(1 for k in log if k in before and log[k] != before[k])
-    return f"{len(log.keys() - before.keys())} added, {changed} changed, {len(before.keys() - log.keys())} removed"
+    came = [f"\n  + {e['title']}" for k, e in log.items() if k not in before]
+    went = [f"\n  - {e['title']}" for k, e in before.items() if k not in log]
+    return f"{len(came)} added, {changed} changed, {len(went)} removed" + "".join(came + went)
 
 
 def main() -> None:

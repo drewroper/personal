@@ -1230,7 +1230,8 @@
       else raf = 0;
     }
     function start() {
-      if (raf) return;
+      // Nothing to draw until the photo is in; its onload calls back here.
+      if (raf || !gray) return;
       if (reduce) { render(performance.now()); return; }
       raf = requestAnimationFrame(loop);
     }

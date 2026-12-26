@@ -227,7 +227,7 @@ dialog:focus{outline:0}
 
 @keyframes land{from{transform:translateY(-34px)}60%{transform:translateY(0)}78%{transform:translateY(-5px)}}
 .land{animation:land .5s cubic-bezier(.3,.7,.4,1)}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -614,8 +614,8 @@ const provLine = b => {
   const dd = el('dd', {}), fill = P => dd.replaceChildren(...P.map(x => typeof x === 'string' ? x : x.more ? el('button', { class: 'bl more', type: 'button', 'aria-label': `Show the other ${x.more}`, onclick: () => { const n = dd.querySelectorAll('.bl').length - 1; fill(provenance(b, books, true)); dd.querySelectorAll('.bl')[n]?.focus(); } }, `${x.more} more`) : el('button', { class: 'bl', type: 'button', onclick: () => openBook(x.id) }, x.t)));
   fill(p); return el('div', { class: 'pv' }, el('dt', {}, 'Provenance'), dd);
 };
-/* a double tap on an X shouldn't press what's under it too */
-const shut = d => { document.body.classList.add('shut'); setTimeout(() => document.body.classList.remove('shut'), 500); d.close(); };
+/* a double tap on an X shouldn't press what's under it too. The half second starts once the page is drawn: a slow phone can take that long to close */
+const shut = d => { const c = document.body.classList; c.add('shut'); d.close(); requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => c.remove('shut'), 500))); };
 /* the address follows the open book, so every book has a link and Back closes it */
 const linked = () => location.hash.slice(1);
 function openBook(id) {

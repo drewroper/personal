@@ -62,9 +62,11 @@
   }
 
   function fmtDate(iso) {
-    // "2026-06-12" → "12 jun"
-    if (!iso || iso.length < 10) return '';
+    // "2026-06-12" → "12 jun", or just "2026-06" → "jun" when the
+    // day isn't known.
+    if (!iso || iso.length < 7) return '';
     const m = MONTHS[parseInt(iso.slice(5, 7), 10) - 1] || '';
+    if (iso.length < 10) return m;
     const d = String(parseInt(iso.slice(8, 10), 10) || '').padStart(2, '0');
     return `${d} ${m}`;
   }

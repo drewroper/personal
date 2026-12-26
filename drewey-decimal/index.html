@@ -136,21 +136,8 @@ svg.i{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-
   .top h1{font-size:34px}
 }
 
-/* want list: catalog cards */
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:16px;padding:8px var(--pad) 12px}
-.card{position:relative;display:flex;flex-direction:column;background:radial-gradient(circle at 50% calc(100% - 15px),var(--wall) 0 6.5px,rgba(0,0,0,.28) 6.5px 7.5px,transparent 8px),linear-gradient(#d9665a,#d9665a) 0 44px/100% 1px no-repeat,linear-gradient(#d9665a66,#d9665a66) 76px 0/1px 100% no-repeat,#faf5e7;color:#1a1a18;border-radius:3px;box-shadow:0 0 0 .5px rgba(0,0,0,.2),0 2px 5px rgba(0,0,0,.14)}
-.card :focus-visible{outline-color:#1a1a18}
-.cf:focus-visible,.jump :focus-visible{outline-offset:-4px}
+.jump :focus-visible{outline-offset:-4px}
 .row.face .fc:focus-visible{outline:0}.row.face .fc:focus-visible::after{content:"";position:absolute;inset:0;outline:3px solid var(--ink);outline-offset:-3px;box-shadow:inset 0 0 0 6px var(--wall)}
-.cf{display:grid;grid-template:44px 1fr/76px minmax(0,1fr) auto;text-align:left;width:100%;flex:1;font:400 14px/1.4 var(--mono)}
-.cn{grid-row:1/3;padding:13px 0 0 10px;font-weight:500;letter-spacing:-.03em}.cn span{display:block;height:20px}.cn span:first-child{height:39px}
-.ca{grid-column:2/4;padding:13px 14px 0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cx{padding:12px 12px 10px;min-width:0}.cx>*{display:block;overflow-wrap:anywhere}
-.cx b{font:700 clamp(17px,5.1vw,20px)/1.1 var(--type);letter-spacing:-.012em;margin-bottom:5px;text-wrap:balance}
-.cu{font-size:13px;line-height:1.35;margin-bottom:5px}.cp{font-size:13px;line-height:1.45;color:#57534a}
-.ct2{padding:14px 14px 8px 0}.ct2 .cv{box-shadow:0 0 0 .5px rgba(0,0,0,.3),0 3px 8px rgba(0,0,0,.28)}
-.cb{padding:0 14px 32px 88px;min-height:44px}
-.cb a{display:inline-block;font:400 14px/1.35 var(--mono);color:inherit;letter-spacing:-.02em;text-underline-offset:3px;padding:4px 0;overflow-wrap:anywhere}
 
 /* wall + list */
 .wall{padding:8px 4px 0}
@@ -178,8 +165,7 @@ main.wall{padding-inline:max(4px,var(--side) - 4px)}
 /* bottom bar */
 .dock{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;max-width:calc(100vw - 20px)}
 .tabs{display:flex;background:light-dark(rgba(17,18,20,.94),rgba(48,51,56,.96));color:#f4f1ec;border-radius:30px;padding:5px;box-shadow:0 8px 26px rgba(0,0,0,.28)}
-.tabs i{width:1px;height:28px;align-self:center;background:rgba(255,255,255,.24);margin:0 3px;flex:none}
-.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:clamp(43px,calc((100vw - 37px)/5),66px);height:50px;border-radius:25px;font-size:13px;line-height:1.1;color:#c9cacc}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:min(66px,calc((100vw - 30px)/4));height:50px;border-radius:25px;font-size:13px;line-height:1.1;color:#c9cacc}
 .tabs button[aria-pressed=true]{background:#f4f1ec;color:#111214;font-weight:600}
 .tabs button:focus-visible{outline-color:var(--lime)}
 
@@ -218,7 +204,6 @@ dialog:focus{outline:0}
 .bc{display:grid;place-items:center;padding:6px 0 10px}
 .bc .cv{box-shadow:0 0 0 .5px rgba(0,0,0,.35),0 30px 50px -18px rgba(0,0,0,.55),0 8px 16px rgba(0,0,0,.22)}
 .cw{position:relative;display:block}
-.bb .wl{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:600;margin-bottom:14px}
 .bb h2{font:700 33px/1.04 var(--type);letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere}
 .bb .sub{font-size:19px;line-height:1.3;margin-top:8px;text-wrap:balance}
 .bb .by{font-size:17px;margin-top:10px;opacity:.86}.bb .by.cr{margin-top:2px}
@@ -251,7 +236,6 @@ dialog:focus{outline:0}
 <symbol id="i-covers" viewBox="0 0 24 24"><path d="M3 5h8v13H3zM13 8h8v10h-8zM2 21h20"/></symbol>
 <symbol id="i-wall" viewBox="0 0 24 24"><path d="M3 3h7v9H3zM13 3h8v5h-8zM13 11h8v10h-8zM3 15h7v6H3z"/></symbol>
 <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 5h2v2H3zM3 11h2v2H3zM3 17h2v2H3z"/></symbol>
-<symbol id="i-want" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM7 9h4M7 12h7"/><circle cx="12" cy="16" r=".6"/></symbol>
 <symbol id="i-shield" viewBox="0 0 24 24"><path d="M5 3h14v9.5c0 4-3 6.300-7 8.500-4-2.200-7-4.500-7-8.500z"/></symbol>
 <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
 <symbol id="i-find" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></symbol>
@@ -280,8 +264,7 @@ dialog:focus{outline:0}
     <button data-v="spines"><svg class="i"><use href="#i-spines"/></svg>Spines</button>
     <button data-v="covers"><svg class="i"><use href="#i-covers"/></svg>Covers</button>
     <button data-v="wall"><svg class="i"><use href="#i-wall"/></svg>Wall</button>
-    <button data-v="list"><svg class="i"><use href="#i-list"/></svg>List</button><i></i>
-    <button data-v="want"><svg class="i"><use href="#i-want"/></svg>Want</button>
+    <button data-v="list"><svg class="i"><use href="#i-list"/></svg>List</button>
   </div>
 </div>
 
@@ -352,7 +335,7 @@ function provenance(b, all, full) {
     default: s = f ? at('From', f) : day ? `Mine since ${b.ap ? 'around ' : ''}${day}` : ''; if (!f) join = ', along with ';
   }
   const key = x => x.pv || !x.d ? '' : (x.f || '').trim() + '|' + x.d, k = s && join && key(b);
-  const L = k ? all.filter(x => x.id !== b.id && !x.w && key(x) === k).sort((x, y) => fold(x.t).localeCompare(fold(y.t))) : [];
+  const L = k ? all.filter(x => x.id !== b.id && key(x) === k).sort((x, y) => fold(x.t).localeCompare(fold(y.t))) : [];
   const P = s ? [s] : [];
   if (L.length) { const n = L.length, cut = n > 3 && !full, show = cut ? L.slice(0, 2) : L; P.push(join); show.forEach((x, j) => { if (j) P.push(!cut && j === n - 1 ? ' and ' : ', '); if (x.t === b.t) P.push('the other '); P.push({ id: x.id, t: x.t }); }); if (cut) P.push(' and ', { more: n - 2 }); }
   if (s && !/\.$/.test(typeof P.at(-1) === 'string' ? P.at(-1) : '')) P.push('.');
@@ -360,7 +343,7 @@ function provenance(b, all, full) {
 }
 
 /* ---------- state ---------- */
-let SH = [], TS = [], CS = [], ZS = [], books = [], wants = [], byId = new Map(), seq = [], outEl = null;
+let SH = [], TS = [], CS = [], ZS = [], books = [], byId = new Map(), seq = [], outEl = null;
 const S = Object.assign({ view: 'spines', by: 's', ord: 'cut', row: 112, z: 1, dy: 1, dd: -1 }, LS.get('ui') || {});
 S.q = '';
 const keepUI = () => LS.set('ui', { view: S.view, by: S.by, ord: S.ord, row: S.row, z: S.z, dy: S.dy, dd: S.dd });
@@ -517,15 +500,12 @@ function render(keep = true) {
   const sx = {}, y = scrollY;
   if (keep) main.querySelectorAll('.shelf').forEach(s => sx[s.dataset.k] = $('.row', s).scrollLeft);
   near.disconnect(); sharp.disconnect(); tiles.disconnect(); outEl = null; setU();
-  const inWant = S.view === 'want'; $('#bar').hidden = inWant; $('#byl').textContent = BY[S.by] || BY.s; $('#sortb').setAttribute('aria-label', `Arranged by ${(BY[S.by] || BY.s).toLowerCase()}. Change`);
+  $('#byl').textContent = BY[S.by] || BY.s; $('#sortb').setAttribute('aria-label', `Arranged by ${(BY[S.by] || BY.s).toLowerCase()}. Change`);
   main.className = S.view; main.replaceChildren();
-  if (inWant) { want(); scrollTo(0, keep ? y : 0); shine(); return; }
   const G = groups(), real = G.filter(g => g.k !== 'new'), n = real.reduce((a, g) => a + g.items.length, 0);
   seq = real.flatMap(g => g.items.map(b => b.id));
   $('#count').textContent = S.q ? `${n} ${n === 1 ? 'match' : 'matches'}` : S.flag ? `${n} first ${n === 1 ? 'edition' : 'editions'}` : `${n} books on ${real.length} ${real.length === 1 ? 'shelf' : 'shelves'}`;
   if (S.flag) main.append(el('p', { class: 'note', style: 'padding:4px var(--pad) 14px' }, el('button', { style: 'text-decoration:underline;text-underline-offset:3px;min-height:32px', onclick: () => { S.flag = false; render(false); } }, 'Show everything')));
-  const wq = S.q ? wants.filter(b => matches(b, fold(S.q).split(/\s+/).filter(Boolean))) : [];
-  if (wq.length) main.append(el('p', { class: 'note', style: 'padding:4px var(--pad) 14px' }, wq.length === 1 ? `${wq[0].t} is on my want list. ` : `${wq.length} more are on my want list. `, el('button', { style: 'text-decoration:underline;text-underline-offset:3px;min-height:32px', onclick: () => { if (wq.length === 1) openBook(wq[0].id); else { S.q = ''; closeFind(); S.view = 'want'; render(false); } } }, 'See it')));
   if (!n) main.append(el('div', { class: 'none' }, el('p', {}, S.q ? `Nothing on the shelves matches “${S.q}”.` : 'These shelves are empty.')));
   else if (S.view === 'wall') wall(real);
   else if (S.view === 'list') list(real);
@@ -563,23 +543,6 @@ function list(G) {
   for (const g of G) main.append(el('section', { class: 'ls', data: { k: g.k } }, el('h2', {}, g.c && el('span', { class: 'nu' }, g.c), g.n, el('span', { class: 'ct' }, g.items.length)),
     g.items.map(b => { const a = AR(b), h = Math.min(58, 46 / a); return el('button', { class: 'li', data: { id: b.id } }, el('span', { class: 'box' }, cover(b, h, h * a)), el('span', {}, el('b', {}, b.t, marks(b)), b.u && el('em', { class: 'wide' }, b.u), el('em', {}, b.a || b.p || '')), el('span', { class: 'wide' }, b.p || ''), el('span', { class: 'wide' }, when(b)), el('span', { class: 'yr' }, b.y || '')); })));
   main.querySelectorAll('.cv[data-b]').forEach(c => tiles.observe(c));
-}
-/* ---------- the want list: a card in the catalog, no book on the shelf ---------- */
-const hostOf = u => { try { return new URL(u).hostname.replace(/^(www|store|shop)\./, ''); } catch { return ''; } };
-const linkOf = b => /^https:\/\//.test(b.url || '') ? b.url : '';
-const inches = b => b.sz && pos(b.sz[0]) && pos(b.sz[1]) ? `${b.sz[0]} × ${b.sz[1]} in` : '';
-function want() {
-  $('#count').textContent = wants.length ? `${wants.length} ${wants.length === 1 ? 'card' : 'cards'} on the want list` : 'Nothing on the want list';
-  seq = wants.map(b => b.id);
-  main.append(el('div', { class: 'cards' }, wants.map(b => {
-    const s = shelfOf(b.s), a = AR(b), w = Math.min(innerWidth < 340 ? 60 : innerWidth < 380 ? 82 : 100, 138 * a), url = linkOf(b), c = cover(b, w / a, w);
-    return el('article', { class: 'card', data: { w: b.id } },
-      el('button', { class: 'cf', 'aria-label': label(b), onclick: () => openBook(b.id) },
-        el('span', { class: 'cn' }, [s[2], b.cut, b.y].filter(Boolean).map(x => el('span', {}, x))), el('span', { class: 'ca' }, b.a || b.p || ''),
-        el('span', { class: 'cx' }, el('b', {}, b.t), b.u && el('span', { class: 'cu' }, b.u), el('span', { class: 'cp' }, [[b.p, b.y].filter(Boolean).join(', '), b.pg && b.pg + '\u00a0p.', inches(b).replace(/ /g, '\u00a0')].filter(Boolean).join('. ').replace(/\.\./g, '.'))), el('span', { class: 'ct2' }, c)),
-      el('div', { class: 'cb' }, url && el('a', { href: url, target: '_blank', rel: 'noopener' }, hostOf(url).replace(/\.(?=[a-z]+$)/, '\u200b.'))));
-  })));
-  main.querySelectorAll('.cv[data-b]').forEach(c => sharp.observe(c));
 }
 /* the gold catches the light as things move */
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), glide = () => calm.matches ? 'auto' : 'smooth'; let glint = 0;
@@ -642,6 +605,9 @@ function reveal(id) {
 }
 
 /* ---------- one book ---------- */
+const hostOf = u => { try { return new URL(u).hostname.replace(/^(www|store|shop)\./, ''); } catch { return ''; } };
+const linkOf = b => /^https:\/\//.test(b.url || '') ? b.url : '';
+const inches = b => b.sz && pos(b.sz[0]) && pos(b.sz[1]) ? `${b.sz[0]} × ${b.sz[1]} in` : '';
 /* the liner note: how it got here, with the other books from that order or day one tap away */
 const provLine = b => {
   const p = provenance(b, books); if (!p) return null;
@@ -667,10 +633,10 @@ function openBook(id) {
     el('div', { class: 'bt' }, el('div', {}, el('button', { class: 'ib', 'aria-label': 'Close', onclick: () => shut(bookD) }, ic('x'))),
       el('div', {}, i >= 0 && el('button', { class: 'ib', 'aria-label': 'Previous book', disabled: i < 1, onclick: () => go(-1) }, ic('prev')), i >= 0 && el('button', { class: 'ib', 'aria-label': 'Next book', disabled: i >= seq.length - 1, onclick: () => go(1) }, ic('next')))),
     el('div', { class: 'bb' }, el('div', { class: 'bc' }, el('div', { class: 'cw' }, c, b.fe && el('span', { class: 'seal' }, foil('big')))),
-      el('div', {}, b.w && el('p', { class: 'wl' }, ic('want'), 'On my want list'), el('h2', { style: `color:${tc};${tf}` }, b.t), b.u && el('p', { class: 'sub' }, b.u), b.a && el('p', { class: 'by' }, b.a), b.cr && el('p', { class: 'by cr' }, b.cr), b.sum && el('p', { class: 'sum' }, b.sum),
+      el('div', {}, el('h2', { style: `color:${tc};${tf}` }, b.t), b.u && el('p', { class: 'sub' }, b.u), b.a && el('p', { class: 'by' }, b.a), b.cr && el('p', { class: 'by cr' }, b.cr), b.sum && el('p', { class: 'sum' }, b.sum),
         ed && el('section', { class: 'edn' }, el('h3', {}, ed), made && el('p', { class: 'em' }, made)),
-        el('dl', { class: 'facts' }, !b.w && provLine(b), fact('Published', b.y), fact('Publisher', b.p), fact('Pages', b.pg), fact('Size', size), fact('Format', b.fx), fact('ISBN', b.isbn)),
-        !b.w && el('div', { class: 'call' }, el('div', { class: 'lab', 'aria-label': 'Call number' }, [s[2], b.cut, b.y].filter(Boolean).map(x => el('div', {}, x))),
+        el('dl', { class: 'facts' }, provLine(b), fact('Published', b.y), fact('Publisher', b.p), fact('Pages', b.pg), fact('Size', size), fact('Format', b.fx), fact('ISBN', b.isbn)),
+        el('div', { class: 'call' }, el('div', { class: 'lab', 'aria-label': 'Call number' }, [s[2], b.cut, b.y].filter(Boolean).map(x => el('div', {}, x))),
           el('div', { class: 'shsel' }, el('span', {}, 'Shelf'), el('div', { style: 'font-size:17px' }, s[1]))),
         url && el('div', { class: 'btns' }, el('a', { class: 'btn', href: url, target: '_blank', rel: 'noopener' }, `See it on ${host}`)))));
   if (linked() !== id) bookD.open ? history.replaceState(history.state, '', '#' + id) : history.pushState({ book: 1 }, '', '#' + id);
@@ -725,7 +691,7 @@ let rw = innerWidth; addEventListener('resize', () => { shine(); if (innerWidth 
 (async () => {
   try {
     const j = await (await fetch('books.json')).json(); SH = j.shelves; TS = j.t; CS = j.c; ZS = j.z;
-    byId = new Map(j.books.map(b => [b.id, b])); books = j.books.filter(b => !b.w); wants = j.books.filter(b => b.w); render(false); document.fonts?.ready.then(() => { if (outEl) putBack(); refit(); });
+    byId = new Map(j.books.map(b => [b.id, b])); books = j.books; render(false); document.fonts?.ready.then(() => { if (outEl) putBack(); refit(); });
     if (byId.has(linked())) openBook(linked());
   } catch { $('#count').textContent = 'The catalog didn’t load. Refresh to try again.'; }
 })();

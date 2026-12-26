@@ -2,7 +2,7 @@
 """
 Build the data and covers for drewroper.com/drewey-decimal, and bring the books in /log up to date.
 
-    python3 scripts/build-drewey.py <export folder> [--new-sources-ok]
+    python3 scripts/build-drewey.py <export folder>
 
 The export folder is a copy of the library's own files:
   books.json      every book, the subjects, and the sizes of the sheets
@@ -12,9 +12,8 @@ The export folder is a copy of the library's own files:
   <image id>.jpg  covers added by hand
 
 Only books on the shelves are published, and only the fields in KEEP. Everything else stays behind, so
-a new field is left out until it's added here. A source that isn't on the page yet stops the build until
-someone has read it: shops are fine, people aren't. This whole repo is public: keep the export folder
-out of it.
+a new field is left out until it's added here. That goes for where a book came from: the page shows only
+the date. This whole repo is public: keep the export folder out of it.
 """
 import json
 import re
@@ -30,14 +29,12 @@ LOG = OUT.parent / "data" / "life-log.json"
 
 KEEP = (
     "id t u a cr p pl y s cut sum pg sz isbn fx ed fe url "   # the book
-    "d ap f hw pv "                                           # when and where it came from
+    "d ap "                                                   # when it was acquired, and if that's a guess
     "h th ar si ti ci img sp sc sg tx tx2 dom st"             # how it's drawn
 ).split()
-TEXT = "t u a cr p pl sum ed fx f pv".split()
+TEXT = "t u a cr p pl sum ed fx".split()
 
 MONEY = re.compile(r"[$£€¥]\s?\d|\d[\s-]?(US |U\.S\. )?([$£€¥]|(dollars?|euros?|pounds?|bucks|quid|yen|kron[aeo]r?|francs?)\b)|\b(USD|GBP|EUR|CHF|JPY)(\b|\d)", re.I)
-GIFT = re.compile(r"\bgift(s|ed)?\b(?! (shop|store|card))", re.I)
-BACKED = re.compile(r"Backed on Kickstarter on \w+ \d+, \d{4}\.( It shipped that \w+\.)?")
 
 
 def curl(s: str) -> str:
@@ -65,16 +62,8 @@ def merged(src: Path, base: list[dict]) -> tuple[list[dict], list[dict]]:
 
 def public(b: dict) -> dict:
     b = {k: b[k] for k in KEEP if b.get(k)}
-    if b.get("hw") == "g" or GIFT.search(b.get("f", "")):   # a gift says so, and the month (or Christmas)
-        b["hw"] = "g"
-        day, christmas = b.get("d", ""), b.get("d", "").endswith("-12-25")
-        b["f"] = "Christmas gift" if christmas or "christmas" in b.get("f", "").lower() else "Gift"
-        if day and not christmas and not b.get("ap"):
-            b["d"] = day[:7]
     if b.get("url") and "://" not in b["url"]:   # typed without it, the link would lead back to this site
         b["url"] = "https://" + b["url"]
-    if not BACKED.fullmatch(b.get("pv", "")):
-        b.pop("pv", None)
     for k in TEXT:
         if k in b:
             b[k] = curl(b[k])
@@ -106,11 +95,7 @@ def words(s: str) -> set[str]:
 
 def log_entry(b: dict, old: dict) -> dict:
     """A book as /log shows it: just the month if the day is a guess, and a subtitle only if the log already had one."""
-    day, title, sub = b["d"], b["t"], b.get("u", "")
-    if b.get("ap"):
-        day = day[:7]
-    elif old.get("date", "").startswith(day):   # some books come with only a month: keep the day if the log has it
-        day = old["date"]
+    day, title, sub = b["d"][:7] if b.get("ap") else b["d"], b["t"], b.get("u", "")
     extra = words(sub) - words(title)
     if len(extra & words(old.get("title", ""))) > len(extra) * .6 and not words(sub) <= words(b.get("a", "")):
         title += (" " if sub.startswith("&") else ": ") + sub
@@ -138,10 +123,9 @@ def update_log(books: list[dict], rest: list[dict]) -> str:
 
 
 def main() -> None:
-    args = [a for a in sys.argv[1:] if a != "--new-sources-ok"]
-    if len(args) != 1:
+    if len(sys.argv) != 2:
         sys.exit(__doc__)
-    src = Path(args[0])
+    src = Path(sys.argv[1])
     lib = json.loads((src / "books.json").read_text(encoding="utf-8"))
     shelves = lib["shelves"]
     if (src / "shelves.json").exists():
@@ -149,11 +133,6 @@ def main() -> None:
     owned, rest = merged(src, lib["books"])
     books = [public(b) for b in owned]
 
-    live = OUT / "books.json"
-    known = {b.get("f") for b in json.loads(live.read_text(encoding="utf-8"))["books"]} if live.exists() else set()
-    new = sorted({b["f"] for b in books if "f" in b} - known)
-    if new and "--new-sources-ok" not in sys.argv:
-        sys.exit(f"New sources, nothing written: {', '.join(new)}\nIf none of them is a person, run it again with --new-sources-ok.")
     for b in books:
         photo = src / f"{b.get('img')}.jpg"
         if "img" in b and {m for m, _ in Image.open(photo).applist} - {"APP0"}:   # location, comments

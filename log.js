@@ -184,7 +184,7 @@
     const d = document.createElement('span');
     d.className = 'entry__date';
     d.textContent = (e.source === 'discogs' ? 'added ' : '') + fmtDateRange(e.date, e.dateEnd);
-    span.append(sep, d);
+    if (d.textContent) span.append(sep, d);   // nothing to show when only the year is known
 
     return span;
   }

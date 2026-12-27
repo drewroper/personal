@@ -304,8 +304,8 @@ const LS = {
   set(k, v) { try { localStorage.setItem('dd.' + k, JSON.stringify(v)); } catch { /* private mode */ } }
 };
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-/* the day it was acquired, or just the month if the day is a guess */
-const when = b => { const m = /^(\d{4})-(\d\d)(?:-(\d\d))?/.exec(b.d || ''); return m ? `${MON[m[2] - 1]} ${m[3] && !b.ap ? +m[3] + ', ' : ''}${m[1]}` : ''; };
+/* the day it was acquired, just the month if the day is a guess, or just the year if that's all there is */
+const when = b => { const m = /^(\d{4})(?:-(\d\d)(?:-(\d\d))?)?/.exec(b.d || ''); return !m ? '' : !m[2] ? m[1] : `${MON[m[2] - 1]} ${m[3] && !b.ap ? +m[3] + ', ' : ''}${m[1]}`; };
 
 /* ---------- state ---------- */
 let SH = [], TS = [], CS = [], ZS = [], books = [], byId = new Map(), seq = [], outEl = null;

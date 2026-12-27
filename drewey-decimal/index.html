@@ -54,12 +54,17 @@ svg.i{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-
 .pill{display:flex;align-items:center;gap:6px;height:38px;padding:0 10px 0 13px;border:1px solid var(--line);border-radius:19px;font-size:15px;font-weight:600;white-space:nowrap;flex:none;position:relative;background:var(--field)}
 .pill::before{content:"";position:absolute;inset:-4px 0}
 .pill svg.i{width:16px;height:16px;stroke-width:2.2}
+/* a filter that's on: a filled pill you tap to clear, in the bar so it's always in reach */
+.pill.on{margin-left:6px;background:var(--ink);border-color:var(--ink);color:var(--wall)}
+.bar.on #sortb{flex:1 1 0;min-width:0;max-width:max-content}.bar.on #byl{overflow:hidden;text-overflow:ellipsis}
+.bar.on .find{padding-right:0}.find:not([hidden])~.pill.on{margin-right:var(--pad)}
+@media(max-width:599px){.bar.on{flex-wrap:wrap}.bar.on .jump:not(.sl){display:none}.bar.on .sl{flex:0 0 100%}.pill.on{margin-right:8px}}
 .jump{display:flex;gap:2px;overflow-x:auto;min-width:0;flex:1;scrollbar-width:none;padding-right:var(--pad);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 28px),transparent)}
 .jump::-webkit-scrollbar{display:none}
 .jump button{flex:none;height:44px;padding:0 10px;font-size:15px;color:var(--muted);white-space:nowrap;border-radius:8px}
 .jump button:first-child{margin-left:8px}
 .jump button[aria-current=true]{color:var(--ink);font-weight:600}
-.find{display:flex;align-items:center;flex:1;gap:4px;margin-left:11px;padding-right:calc(var(--pad) - 8px)}
+.find{display:flex;align-items:center;flex:1;min-width:0;gap:4px;margin-left:11px;padding-right:calc(var(--pad) - 8px)}
 .find input{flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--field);padding:0 14px;font-size:16px}
 .find input:focus{outline:2px solid var(--ink);outline-offset:0}
 
@@ -126,7 +131,6 @@ svg.i{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-
   .spines,.covers{display:flex;flex-wrap:wrap;align-items:stretch}
   .spines>.shelf,.covers>.shelf{flex:1 1 auto;max-width:100%}
   .shelf[data-k=new]{flex-basis:100%!important;min-width:0!important}
-  .spines>.note,.covers>.note{flex-basis:100%}
   .row{--sh:calc(var(--u)*37);flex:1;flex-wrap:wrap;height:auto;overflow:visible;row-gap:15px;align-content:flex-end;background:linear-gradient(light-dark(rgba(20,24,28,.13),rgba(0,0,0,.5)),transparent 26px),repeating-linear-gradient(to top,transparent 0 calc(var(--sh) + 24px),var(--edgeline) calc(var(--sh) + 24px) calc(var(--sh) + 25px),var(--edge2) calc(var(--sh) + 25px),var(--edge1) calc(var(--sh) + 39px))}
   .row>*{min-height:calc(var(--sh) + 24px)}
   .bk.lean .sp{outline:1px solid transparent} /* keeps a leaning book's edges smooth */
@@ -191,7 +195,6 @@ legend,label.l{font-size:15px;font-weight:600;padding:0;margin-bottom:7px;displa
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:6px 20px;border-radius:24px;border:1px solid var(--line);font-weight:600;text-align:center;background:none}
 input[type=range]{width:100%;accent-color:var(--ink);height:44px;margin:0}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-.note{color:var(--muted);font-size:15px;margin-top:8px}
 
 /* one book */
 #book{position:fixed;inset:0;width:100%;height:100dvh;padding:0 var(--side);background:var(--bg);color:var(--fg);overflow:auto;overscroll-behavior:contain}
@@ -250,10 +253,11 @@ dialog:focus{outline:0}
   <button class="ib" id="more" aria-label="More"><svg class="i"><use href="#i-more"/></svg></button>
 </header>
 <div class="bar" id="bar">
+  <div class="find" id="find" hidden><input id="q" type="search" placeholder="Title, author, publisher, year" aria-label="Search the library" autocomplete="off" enterkeyhint="search"><button class="ib" id="qx" aria-label="Close search"><svg class="i"><use href="#i-x"/></svg></button></div>
   <button class="ib" id="findb" aria-label="Search"><svg class="i"><use href="#i-find"/></svg></button>
   <button class="pill" id="sortb"><span id="byl">Subject</span><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></button>
+  <button class="pill on" id="flag" aria-label="First editions, clear filter" hidden>First editions<svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
   <nav class="jump" id="jump" aria-label="Shelves"></nav>
-  <div class="find" id="find" hidden><input id="q" type="search" placeholder="Title, author, publisher, year" aria-label="Search the library" autocomplete="off" enterkeyhint="search"><button class="ib" id="qx" aria-label="Close search"><svg class="i"><use href="#i-x"/></svg></button></div>
 </div>
 <div class="dock" id="dock">
   <div class="tabs" role="group" aria-label="View">
@@ -311,7 +315,7 @@ const when = b => { const m = /^(\d{4})(?:-(\d\d)(?:-(\d\d))?)?/.exec(b.d || '')
 let SH = [], TS = [], CS = [], ZS = [], books = [], byId = new Map(), seq = [], outEl = null;
 const S = Object.assign({ view: 'spines', by: 's', ord: 'cut', row: 112, z: 1, dy: 1, dd: -1 }, LS.get('ui') || {});
 S.q = '';
-const keepUI = () => LS.set('ui', { view: S.view, by: S.by, ord: S.ord, row: S.row, z: S.z, dy: S.dy, dd: S.dd });
+const keepUI = () => LS.set('ui', { view: S.flag ? S.was : S.view, by: S.by, ord: S.ord, row: S.row, z: S.z, dy: S.dy, dd: S.dd });
 const BY = { s: 'Subject', y: 'Publication date', d: 'Date acquired', p: 'Publisher', c: 'Color', a: 'Author' };
 if (!BY[S.by]) S.by = 's';
 const main = $('#main'), dlg = $('#dlg'), bookD = $('#book');
@@ -469,8 +473,8 @@ function render(keep = true) {
   main.className = S.view; main.replaceChildren();
   const G = groups(), real = G.filter(g => g.k !== 'new'), n = real.reduce((a, g) => a + g.items.length, 0);
   seq = real.flatMap(g => g.items.map(b => b.id));
-  $('#count').textContent = S.q ? `${n} ${n === 1 ? 'match' : 'matches'}` : S.flag ? `${n} first ${n === 1 ? 'edition' : 'editions'}` : `${n} books on ${real.length} ${real.length === 1 ? 'shelf' : 'shelves'}`;
-  if (S.flag) main.append(el('p', { class: 'note', style: 'padding:4px var(--pad) 14px' }, el('button', { style: 'text-decoration:underline;text-underline-offset:3px;min-height:32px', onclick: () => { S.flag = false; render(false); } }, 'Show everything')));
+  $('#count').textContent = S.q ? `${n} ${n === 1 ? 'match' : 'matches'}` : S.flag ? `${n} first ${n === 1 ? 'edition' : 'editions'}` : `${n} ${n === 1 ? 'book' : 'books'}`;
+  $('#bar').classList.toggle('on', !!S.flag); $('#flag').hidden = !S.flag;
   if (!n) main.append(el('div', { class: 'none' }, el('p', {}, S.q ? `Nothing on the shelves matches “${S.q}”.` : 'These shelves are empty.')));
   else if (S.view === 'wall') wall(real);
   else if (S.view === 'list') list(real);
@@ -573,8 +577,8 @@ function reveal(id) {
 const hostOf = u => { try { return new URL(u).hostname.replace(/^(www|store|shop)\./, ''); } catch { return ''; } };
 const linkOf = b => /^https:\/\//.test(b.url || '') ? b.url : '';
 const inches = b => b.sz && pos(b.sz[0]) && pos(b.sz[1]) ? `${b.sz[0]} × ${b.sz[1]} in` : '';
-/* a double tap on an X shouldn't press what's under it too. The half second starts once the page is drawn: a slow phone can take that long to close */
-const shut = d => { const c = document.body.classList; c.add('shut'); d.close(); requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => c.remove('shut'), 500))); };
+/* a double tap shouldn't press what's under the first one too. The half second starts once the page is drawn: a slow phone can take that long to close */
+const shut = d => { const c = document.body.classList; c.add('shut'); d?.close(); requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => c.remove('shut'), 500))); };
 /* the address follows the open book, so every book has a link and Back closes it */
 const linked = () => location.hash.slice(1);
 function openBook(id) {
@@ -627,21 +631,26 @@ function arrange(at) {
     (S.view === 'spines' || S.view === 'covers') && el('div', { class: 'fld' }, el('label', { class: 'l', for: 'zs' }, 'Book size'), size));
   if (at) $(`input[name=${at}]:checked`, dlg)?.focus();
 }
+/* the filter opens in covers, so leaving it goes back to the view before */
+const unfilter = () => { if (S.flag) { S.flag = false; S.view = S.was; } };
+const everything = () => { shut(); unfilter(); render(false); };
+$('#flag').addEventListener('click', e => { everything(); if (!e.detail) $($('#find').hidden ? '#sortb' : '#q').focus(); });
 $('#more').addEventListener('click', () => {
   const fe = books.filter(b => b.fe).length, row = (i, t, fn, s) => el('li', {}, el('button', { onclick: () => { dlg.close(); fn(); } }, ic(i), t, s && el('small', {}, s)));
   sheet('Library', el('ul', { class: 'acts', style: 'margin-top:4px' },
-    row('rand', 'Pull one at random', () => { if (!/spines|covers/.test(S.view)) S.view = 'spines'; if (S.q || S.flag) { S.q = ''; S.flag = false; closeFind(); } render(); reveal(books[Math.floor(Math.random() * books.length)].id); }),
-    fe && row('shield', 'First editions', () => { if (S.q) { S.q = ''; closeFind(); } S.flag = true; S.view = 'covers'; render(false); }, fe)));
+    row('rand', 'Pull one at random', () => { unfilter(); S.q = ''; closeFind(); if (!/spines|covers/.test(S.view)) S.view = 'spines'; render(); reveal(books[Math.floor(Math.random() * books.length)].id); }),
+    S.flag ? row('spines', 'All books', everything, books.length)
+      : fe && row('shield', 'First editions', () => { shut(); S.q = ''; closeFind(); S.was = S.view; S.flag = true; S.view = 'covers'; render(false); }, fe)));
 });
 
 /* ---------- top controls ---------- */
 const closeFind = () => { $('#find').hidden = true; $('#jump').hidden = $('#findb').hidden = $('#sortb').hidden = false; $('#q').value = ''; clearTimeout(qt); };
 $('#findb').addEventListener('click', () => { $('#find').hidden = false; $('#jump').hidden = $('#findb').hidden = $('#sortb').hidden = true; $('#q').focus(); });
-$('#qx').addEventListener('click', () => { closeFind(); if (S.q) { S.q = ''; render(false); } $('#findb').focus(); });
-let qt; $('#q').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(() => { S.q = e.target.value.trim(); if (S.q) S.flag = false; render(false); }, 160); });
+$('#qx').addEventListener('click', () => { shut(); closeFind(); if (S.q) { S.q = ''; render(false); } $('#findb').focus(); });
+let qt; $('#q').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(() => { S.q = e.target.value.trim(); if (S.q) unfilter(); render(false); }, 160); });
 $('#q').addEventListener('keydown', e => { if (e.key === 'Escape') $('#qx').click(); if (e.key === 'Enter') e.target.blur(); });
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
-  const cur = [...main.querySelectorAll('[data-k]')].find(s => s.getBoundingClientRect().bottom > 120)?.dataset.k, off = scrollY > 120; S.view = b.dataset.v; keepUI(); render(false);
+  const cur = [...main.querySelectorAll('[data-k]')].find(s => s.getBoundingClientRect().bottom > 120)?.dataset.k, off = scrollY > 120; S.view = S.was = b.dataset.v; keepUI(); render(false);
   if (off && cur) { main.querySelector(`[data-k="${CSS.escape(cur)}"]`)?.scrollIntoView(); mark(cur, 'instant'); }
 }));
 let rw = innerWidth; addEventListener('resize', () => { shine(); if (innerWidth === rw) return; rw = innerWidth; if (S.view === 'wall' && wall.lay) wall.lay(); else if (!document.querySelector('dialog[open]')) render(); });

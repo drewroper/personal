@@ -322,6 +322,13 @@ section {
   font-variation-settings: 'wght' var(--h1-weight, 400) !important;
 }
 /* EDITABLE HEADLINE -------------------------------------------- */
+/* The stock placeholders are short, so they never need a hyphen;
+   left on auto, balanced wrapping hyphenates them anyway ("head-line").
+   script.js drops this class once a visitor types their own. */
+.hero__name h1.h1--stock {
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}
 .h1--placeholder {
   cursor: text;
   outline: none;

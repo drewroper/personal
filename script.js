@@ -76,6 +76,7 @@
     switchBtn.addEventListener('click', () => {
       current = (current + 1) % FONTS.length;
       applyFont(current, { animate: true });
+      changeHeadline(1);
     });
     // Keyboard: F → next, Shift+F → previous (when not typing in a field)
     document.addEventListener('keydown', (e) => {
@@ -86,6 +87,7 @@
         e.preventDefault();
         current = (current + (e.shiftKey ? FONTS.length - 1 : 1)) % FONTS.length;
         applyFont(current, { animate: true });
+        changeHeadline(e.shiftKey ? -1 : 1);
       }
     });
   }
@@ -230,9 +232,26 @@
      3b. EDITABLE HEADLINE — easter egg
      The hero h1 is contenteditable; visitors can type whatever
      they want. Doesn't persist across reloads.
+
+     Until they do, it shows a placeholder from the list in <head>:
+     the next one in order each load, and each time the font is
+     switched. Once a visitor has typed, their words stay put.
      ============================================================ */
   const headline = document.getElementById('hero-name');
+  const HEADLINES = window.__HEADLINES__ || [];
+  let headlineAt = (typeof window.__HEADLINE_INDEX__ === 'number') ? window.__HEADLINE_INDEX__ : 0;
+  let headlineEdited = false;
+  function changeHeadline(step) {
+    if (!headline || headlineEdited || !HEADLINES.length) return;
+    headlineAt = (headlineAt + step + HEADLINES.length) % HEADLINES.length;
+    headline.textContent = HEADLINES[headlineAt];
+    try { localStorage.setItem('dr.lastHeadline', String(headlineAt)); } catch (_) {}
+  }
   if (headline) {
+    headline.addEventListener('input', () => {
+      headlineEdited = true;
+      headline.classList.remove('h1--stock');
+    });
     let firstFocus = true;
     headline.addEventListener('focus', () => {
       // Drop any existing selection and put caret at the end on first focus

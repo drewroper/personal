@@ -99,9 +99,37 @@
     }
     window.__FONT_INDEX__ = i;
   })();
+
+  // The placeholder headline goes through this list in order: each visit
+  // shows the one after the last, and so does each press of the font
+  // button. The place is kept in this browser's own storage, like the font.
+  window.__HEADLINES__ = [
+    'Waiting on final copy',
+    'Lorem ipsum dolor sit amet',
+    'What would you say?',
+    'For placement only',
+    'Headline goes here',
+    'Consectetur adipiscing elit',
+    'Insert clever headline',
+    'Copy TK',
+    'Still waiting on final copy'
+  ];
+  (function () {
+    var list = window.__HEADLINES__;
+    var i = 0;
+    try {
+      var last = parseInt(localStorage.getItem('dr.lastHeadline'), 10);
+      if (last >= 0) i = (last + 1) % list.length;
+      localStorage.setItem('dr.lastHeadline', String(i));
+    } catch (e) {
+      // No storage (some private modes): no place to keep, so pick any.
+      i = Math.floor(Math.random() * list.length);
+    }
+    window.__HEADLINE_INDEX__ = i;
+  })();
   </script>
 
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -134,13 +162,20 @@
 
         <div class="hero__name">
           <p class="eyebrow">Designer · Est. 1986</p>
-          <h1 id="hero-name" class="h1--placeholder"
+          <h1 id="hero-name" class="h1--placeholder h1--stock"
               contenteditable="true"
               spellcheck="false"
               lang="en"
               role="textbox"
               aria-label="Editable headline — type anything"
               title="Click to type your own headline">Waiting on final copy</h1>
+          <script>
+            // Swap in this load's headline before the page first paints.
+            (function () {
+              var list = window.__HEADLINES__, h1 = document.getElementById('hero-name');
+              if (list && h1 && list[window.__HEADLINE_INDEX__]) h1.textContent = list[window.__HEADLINE_INDEX__];
+            })();
+          </script>
         </div>
 
         <figure class="hero__portrait" aria-hidden="true">

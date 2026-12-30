@@ -31,6 +31,9 @@ jobs:
           STRAVA_CLIENT_ID:     ${{ secrets.STRAVA_CLIENT_ID }}
           STRAVA_CLIENT_SECRET: ${{ secrets.STRAVA_CLIENT_SECRET }}
           STRAVA_REFRESH_TOKEN: ${{ secrets.STRAVA_REFRESH_TOKEN }}
+          # Discogs: needs a personal access token; without one the
+          # vinyl fetch is refused and the vinyl entries stay as they are.
+          DISCOGS_TOKEN:        ${{ secrets.DISCOGS_TOKEN }}
         run: python scripts/fetch-life-log.py
 
       - name: Commit if changed

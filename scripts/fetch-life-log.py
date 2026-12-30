@@ -44,9 +44,20 @@ SKIP_IDS = {
     "songkick-42573853",  # Hotline TNT, 2025-09-24 — not attended
 }
 
+# Records that sat a while before they went into Discogs. The log shows
+# the day each one arrived instead of the day it was added. Keyed by
+# (artist, title); case, spaces and punctuation are ignored.
+VINYL_DATES = {
+    ("DIIV", "ZIRP!"):                          "2026-10-31",
+    ("Finch", "Say Hello To Sunshine"):         "2026-11-01",
+    ("Westside Cowboy", "It Goes On"):          "2026-12-15",
+    ("Wild Pink", "Still Coming Down"):         "2026-12-17",
+    ("Denzel Curry", "Strictly 4 The Scythe"):  "2026-12-29",
+}
 
-def fetch_bytes(url: str) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
+
+def fetch_bytes(url: str, headers=None) -> bytes:
+    req = urllib.request.Request(url, headers={"User-Agent": UA, **(headers or {})})
     with urllib.request.urlopen(req, timeout=30) as r:
         return r.read()
 
@@ -97,12 +108,31 @@ def fetch_letterboxd():
 
 # ----- Discogs ------------------------------------------------------
 
+def _plain(s: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", (s or "").lower())
+
+
+def vinyl_date(artist: str, title: str, date_added: str) -> str:
+    """The day a record arrived, where VINYL_DATES has one for it and
+    it is earlier than the day it was added; otherwise date_added."""
+    for (a, t), day in VINYL_DATES.items():
+        if _plain(t) == _plain(title) and _plain(a) in _plain(artist):
+            return min(day, date_added)
+    return date_added
+
+
 def fetch_discogs():
+    # Discogs turns away requests without a login (HTTP 401), so send
+    # a personal access token from the DISCOGS_TOKEN secret.
+    token = os.environ.get("DISCOGS_TOKEN", "").strip()
+    auth  = {"Authorization": f"Discogs token={token}"} if token else None
     out = []
     url = (f"https://api.discogs.com/users/{DC_USER}/collection/folders/0/releases"
            f"?per_page=100&sort=added&sort_order=desc")
     while url:
-        data = json.loads(fetch_bytes(url))
+        if not url.startswith("https://api.discogs.com/"):
+            break   # never send the token anywhere else
+        data = json.loads(fetch_bytes(url, auth))
         for rel in data.get("releases", []):
             bi      = rel.get("basic_information", {}) or {}
             artists = bi.get("artists") or []
@@ -116,14 +146,14 @@ def fetch_discogs():
             out.append({
                 "source":  "discogs",
                 "id":      f"discogs-{iid}",
-                "date":    date_added,
+                "date":    vinyl_date(artist, bi.get("title", ""), date_added),
                 "title":   bi.get("title", ""),
                 "artist":  artist,
                 "year":    str(bi.get("year") or ""),
                 "url":     f"https://www.discogs.com/release/{rel.get('id', '')}",
             })
         url = (data.get("pagination", {}).get("urls", {}) or {}).get("next")
-        time.sleep(1)   # under 60 req/min unauthenticated cap
+        time.sleep(1)   # stay well under Discogs' per-minute cap
     return out
 
 

@@ -106,14 +106,41 @@
   window.__HEADLINES__ = [
     'Waiting on final copy',
     'Lorem ipsum dolor sit amet',
+    'Drew is a (adjective) designer who loves (plural noun)',
     'What would you say?',
-    'For placement only',
+    '\u201CFor placement only\u201D',
     'Headline goes here',
+    'Too young for paste-up. Too old for the mosh pit.',
     'Consectetur adipiscing elit',
-    'Insert clever headline',
+    'Insert clever headline here',
     'Copy TK',
+    'Professional designer, amateur bowler',
     'Still waiting on final copy'
   ];
+  // Puts a placeholder in the h1. An opening quote mark hangs out in the
+  // margin so the first letter lines up with the lines under it; on a
+  // narrow screen it hangs only as far as the margin has room for.
+  window.__headline__ = {
+    set: function (h1, text) {
+      var q = /^[\u201C"]/.test(text) ? text.charAt(0) : '';
+      h1.textContent = q ? text.slice(1) : text;
+      if (!q) return;
+      var s = document.createElement('span');
+      s.className = 'h1__hang';
+      s.contentEditable = 'false';
+      s.textContent = q;
+      h1.insertBefore(s, h1.firstChild);
+      this.hang(h1);
+    },
+    hang: function (h1) {
+      var s = h1.querySelector('.h1__hang');
+      if (!s) return;
+      s.style.marginLeft = '0';
+      var w = s.getBoundingClientRect().width;
+      var room = h1.getBoundingClientRect().left - 2;
+      s.style.marginLeft = -Math.max(0, Math.min(w, room)) + 'px';
+    }
+  };
   (function () {
     var list = window.__HEADLINES__;
     var i = 0;
@@ -129,7 +156,7 @@
   })();
   </script>
 
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=10" />
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -173,7 +200,7 @@
             // Swap in this load's headline before the page first paints.
             (function () {
               var list = window.__HEADLINES__, h1 = document.getElementById('hero-name');
-              if (list && h1 && list[window.__HEADLINE_INDEX__]) h1.textContent = list[window.__HEADLINE_INDEX__];
+              if (list && h1 && list[window.__HEADLINE_INDEX__]) window.__headline__.set(h1, list[window.__HEADLINE_INDEX__]);
             })();
           </script>
         </div>

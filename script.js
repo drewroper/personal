@@ -244,7 +244,7 @@
   function changeHeadline(step) {
     if (!headline || headlineEdited || !HEADLINES.length) return;
     headlineAt = (headlineAt + step + HEADLINES.length) % HEADLINES.length;
-    headline.textContent = HEADLINES[headlineAt];
+    window.__headline__.set(headline, HEADLINES[headlineAt]);
     try { localStorage.setItem('dr.lastHeadline', String(headlineAt)); } catch (_) {}
   }
   if (headline) {
@@ -252,6 +252,16 @@
       headlineEdited = true;
       headline.classList.remove('h1--stock');
     });
+    // A hanging quote mark is measured, so measure it again whenever its
+    // width or the margin can change: a font arriving, or a resize.
+    if (window.__headline__) {
+      const rehang = () => window.__headline__.hang(headline);
+      if (document.fonts) {
+        document.fonts.ready.then(rehang);
+        if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', rehang);
+      }
+      window.addEventListener('resize', rehang);
+    }
     let firstFocus = true;
     headline.addEventListener('focus', () => {
       // Drop any existing selection and put caret at the end on first focus

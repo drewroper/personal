@@ -329,6 +329,8 @@ section {
   hyphens: manual;
   -webkit-hyphens: manual;
 }
+/* An opening quote mark, hung in the margin. index.html sets how far. */
+.hero__name h1 .h1__hang { user-select: none; -webkit-user-select: none; }
 .h1--placeholder {
   cursor: text;
   outline: none;

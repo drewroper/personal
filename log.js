@@ -223,10 +223,15 @@
     // section dividers. The pill is bound to the next entry via a
     // non-breaking space so the album/film always sits right next
     // to the year, never wrapping to a new line on its own.
+    // Gray month pills (JAN, FEB…) mark each month inside a year the
+    // same way, so a long year isn't one undivided wall.
     let lastYear = null;
+    let lastMonth = null;
     entries.forEach((e, i) => {
       const y = yearOf(e.date);
       const yearChanged = y !== lastYear;
+      const mon = MONTHS[parseInt((e.date || '').slice(5, 7), 10) - 1] || '';
+      const monthChanged = yearChanged || mon !== lastMonth;
 
       // Separator between entries: " / " before each entry except the
       // very first. When the year just changed, the separator goes
@@ -248,6 +253,14 @@
         root.appendChild(document.createTextNode(' '));
         lastYear = y;
       }
+      if (monthChanged && mon) {
+        const pill = document.createElement('span');
+        pill.className = 'month__pill';
+        pill.textContent = mon.toUpperCase();
+        root.appendChild(pill);
+        root.appendChild(document.createTextNode(' '));
+      }
+      lastMonth = mon;
       root.appendChild(entryEl(e));
     });
   }

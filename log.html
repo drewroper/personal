@@ -95,11 +95,10 @@
     .meta__filter--empty .meta__icon           { color: var(--text-faint); }
     .meta__filter--empty:hover::after          { content: ' (soon)'; color: var(--text-faint); }
 
-    /* Year pills are inserted inline into the stream of entries —
-       they mark the moment a new year begins without breaking the
-       chain. inline-block keeps the pill compact (only as wide as
-       the year text); a non-breaking space in JS binds pill + next
-       entry so they wrap as a unit. */
+    /* Year pills sit inline in the stream, right after the year's
+       earliest entry (the feed is strictly reverse-chronological).
+       inline-block keeps the pill compact; a non-breaking space in JS
+       binds it to that entry so they wrap as a unit. */
     .year__pill {
       display: inline-block;
       padding: 1px 9px;
@@ -175,6 +174,6 @@
     <div id="js-feed" class="empty">Loading…</div>
   </main>
 
-  <script src="log.js?v=13"></script>
+  <script src="log.js?v=14"></script>
 </body>
 </html>

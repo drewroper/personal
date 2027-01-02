@@ -4,8 +4,8 @@
    .github/workflows/life-log.yml action) and renders an inline wall
    of CLI-style entries grouped by the year they happened in.
 
-   Year pills are position: sticky so the year stays pinned to the
-   top of the viewport while you scroll its entries. */
+   Strictly reverse-chronological; year and month pills sit where
+   each year and month begins. */
 
 (() => {
   const MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
@@ -217,51 +217,35 @@
       b.classList.toggle('meta__filter--empty', !sourceCounts[src]);
     });
 
-    // One unbroken stream — year pills are inserted inline at the
-    // moment each year changes. The feed reads as a single flowing
-    // chain of events; the pills act as ordering markers, not
-    // section dividers. The pill is bound to the next entry via a
-    // non-breaking space so the album/film always sits right next
-    // to the year, never wrapping to a new line on its own.
-    // Gray month pills (JAN, FEB…) mark each month inside a year the
-    // same way, so a long year isn't one undivided wall.
-    let lastYear = null;
-    let lastMonth = null;
+    // One unbroken stream, strictly reverse-chronological: the feed is
+    // the chronological log read backwards, pills included. Read
+    // forward in time, a month pill opens its month ("2026 JAN 01 jan
+    // …"); flipped, it follows that month's earliest entry
+    // ("… 02 dec / … 01 dec DEC / … 30 nov"). A non-breaking space
+    // binds each pill to its entry so it never wraps onto a line alone.
+    const monthKey = (iso) => (iso || '').slice(0, 7);
+    const pillEl = (cls, text) => {
+      const p = document.createElement('span');
+      p.className = cls;
+      p.textContent = text;
+      return p;
+    };
     entries.forEach((e, i) => {
+      const next = entries[i + 1];
       const y = yearOf(e.date);
-      const yearChanged = y !== lastYear;
       const mon = MONTHS[parseInt((e.date || '').slice(5, 7), 10) - 1] || '';
-      const monthChanged = yearChanged || mon !== lastMonth;
+      const monthStarts = !next || monthKey(next.date) !== monthKey(e.date);
+      const yearStarts  = !next || yearOf(next.date) !== y;
 
-      // Separator between entries: " / " before each entry except the
-      // very first. When the year just changed, the separator goes
-      // BEFORE the pill, and there's no separator between pill+entry —
-      // just a non-breaking space.
       if (i > 0) {
         const s = document.createElement('span');
         s.className = 'sep';
         s.textContent = '  /  ';
         root.appendChild(s);
       }
-      if (yearChanged) {
-        const pill = document.createElement('span');
-        pill.className = 'year__pill';
-        pill.textContent = y;
-        root.appendChild(pill);
-        //   = non-breaking space, keeps pill + next entry on the
-        // same line as one wrap unit.
-        root.appendChild(document.createTextNode(' '));
-        lastYear = y;
-      }
-      if (monthChanged && mon) {
-        const pill = document.createElement('span');
-        pill.className = 'month__pill';
-        pill.textContent = mon.toUpperCase();
-        root.appendChild(pill);
-        root.appendChild(document.createTextNode(' '));
-      }
-      lastMonth = mon;
       root.appendChild(entryEl(e));
+      if (monthStarts && mon) root.append(document.createTextNode('\u00a0'), pillEl('month__pill', mon.toUpperCase()));
+      if (yearStarts && y)    root.append(document.createTextNode('\u00a0'), pillEl('year__pill', y));
     });
   }
 
